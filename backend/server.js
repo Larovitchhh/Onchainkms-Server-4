@@ -30,39 +30,22 @@ async function refreshToken() {
     }
 }
 
-async function fetchActivities() {
+// refrescar token cada 55 minutos
+setInterval(refreshToken, 55 * 60 * 1000);
+
+// Proxy seguro a /api/ranking
+app.get('/ranking', async (req, res) => {
     try {
         const response = await axios.get(`https://www.strava.com/api/v3/clubs/${STRAVA_CLUB_ID}/activities`, {
             headers: { Authorization: `Bearer ${STRAVA_ACCESS_TOKEN}` }
         });
-        return response.data;
-    } catch (err) {
-        if (err.response && err.response.status === 401) {
-            // Token expirado → refrescar y reintentar
-            console.log('⚠️ Access token expired, refreshing...');
-            await refreshToken();
-            const retryResponse = await axios.get(`https://www.strava.com/api/v3/clubs/${STRAVA_CLUB_ID}/activities`, {
-                headers: { Authorization: `Bearer ${STRAVA_ACCESS_TOKEN}` }
-            });
-            return retryResponse.data;
-        } else {
-            throw err;
-        }
-    }
-}
-
-app.get('/ranking', async (req, res) => {
-    try {
-        const activities = await fetchActivities();
+        const activities = response.data;
         const ranking = {};
-
         activities.forEach(a => {
-            const athlete = a.athlete || {};
-            const user = athlete.username || `${athlete.firstname || ''} ${athlete.lastname || ''}`.trim() || athlete.id;
-            if (!ranking[user]) ranking[user] = 0;
-            ranking[user] += a.distance / 1000; // metros → kms
+            const user = a.athlete.username || `${a.athlete.firstname || ''} ${a.athlete.lastname || ''}`.trim();
+            if(!ranking[user]) ranking[user] = 0;
+            ranking[user] += a.distance / 1000;
         });
-
         res.json(ranking);
     } catch (err) {
         console.error('❌ Error fetching Strava data', err.response?.data || err.message);
@@ -70,4 +53,5 @@ app.get('/ranking', async (req, res) => {
     }
 });
 
-app.listen(process.env.PORT, () => console.log(`Server running on port ${process.env.PORT}`));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

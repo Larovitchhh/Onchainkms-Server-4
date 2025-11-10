@@ -5,7 +5,8 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/ranking/')  // <- Trailing slash importante
+    // ✅ Llamada correcta al backend a través de Nginx
+    fetch('/api/ranking')
       .then(res => res.json())
       .then(data => {
         setRanking(data);
