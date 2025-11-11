@@ -1,0 +1,45 @@
+{
+  "updated_at": "2025-11-11T22:30:03.789Z",
+  "ranking": [
+    {
+      "athlete": "Manuel",
+      "distance_km": 1380.1539999999998,
+      "xp": 1436.4376
+    },
+    {
+      "athlete": "Jose",
+      "distance_km": 1104.6743000000001,
+      "xp": 1130.6430999999998
+    },
+    {
+      "athlete": "Emilio",
+      "distance_km": 490.2992000000001,
+      "xp": 896.0484000000001
+    },
+    {
+      "athlete": "Javier Fernan",
+      "distance_km": 762.6725,
+      "xp": 808.6077
+    },
+    {
+      "athlete": "Juan Antonio",
+      "distance_km": 224.35289999999998,
+      "xp": 662.7941
+    },
+    {
+      "athlete": "Ángel",
+      "distance_km": 409.93029999999993,
+      "xp": 443.23869999999994
+    },
+    {
+      "athlete": "Francisco Javier",
+      "distance_km": 200.20770000000002,
+      "xp": 285.3497
+    },
+    {
+      "athlete": "Antonio",
+      "distance_km": 112.8742,
+      "xp": 112.8742
+    }
+  ]
+}

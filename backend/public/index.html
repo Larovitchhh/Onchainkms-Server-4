@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>🏁 Ranking Mensual Strava</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg,#e0f7fa,#fce4ec); color:#333; margin:0; padding:20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { text-align:center; color:#2c3e50; margin-bottom:10px; }
+    #status { text-align:center; margin-top:20px; font-size:1.1rem; }
+    table { border-collapse:collapse; width:100%; margin:20px 0; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    th, td { padding:12px 14px; text-align:left; font-size:0.95rem; border-bottom: 1px solid #eef2f6; }
+    th { background-color:#1A73E8; color:#fff; font-weight:600; }
+    tr:nth-child(even){ background-color:#fbfcfe; }
+    .rank-cell { width:90px; font-weight:600; }
+    .medalla{ font-size:1.2em; margin-right:8px; }
+    .controls { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:10px 0; }
+    .btn { background: linear-gradient(90deg,#1A73E8,#34C759); color:#fff; padding:8px 12px; border-radius:10px; border:none; cursor:pointer; transition:opacity 0.2s ease-in-out; }
+    .btn:hover { opacity:0.85; }
+    .small { font-size:0.85rem; color:#6b7280; }
+    @media (max-width:700px) {
+      th, td { padding:10px; font-size:0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏁 Ranking Mensual</h1>
+
+    <div class="controls">
+      <div class="small">Mostrando resultados en tiempo real</div>
+      <div>
+        <button id="refreshBtn" class="btn">Actualizar</button>
+      </div>
+    </div>
+
+    <p id="status">Cargando ranking...</p>
+
+    <table id="ranking" style="display:none;">
+      <thead>
+        <tr>
+          <th class="rank-cell">Posición</th>
+          <th>Atleta</th>
+          <th>Distancia (km)</th>
+          <th>XP</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    console.log("✅ HTML cargado correctamente (ranking con XP)");
+
+    async function loadRanking() {
+      const statusEl = document.getElementById('status');
+      const table = document.getElementById('ranking');
+      const tbody = table.querySelector('tbody');
+      statusEl.textContent = 'Cargando ranking...';
+      table.style.display = 'none';
+      tbody.innerHTML = '';
+
+      try {
+        const url = window.location.origin + '/api/ranking';
+        console.log("⏳ Solicitando:", url);
+
+        const resp = await fetch(url, { cache: 'no-cache' });
+        const text = await resp.text();
+        console.log("📦 Respuesta cruda:", text);
+
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          console.error("❌ JSON inválido:", e);
+          statusEl.textContent = 'Error: datos recibidos no son JSON';
+          return;
+        }
+
+        if (!data.ranking || !Array.isArray(data.ranking) || data.ranking.length === 0) {
+          statusEl.textContent = 'No hay datos disponibles 😢';
+          return;
+        }
+
+        // Pintar todo el listado
+        data.ranking.forEach((athlete, i) => {
+          const dist = Number(athlete.distance_km);
+          const xp = Number(athlete.xp);
+          const tr = document.createElement('tr');
+
+          let medalla = '';
+          if (i === 0) medalla = '🥇';
+          else if (i === 1) medalla = '🥈';
+          else if (i === 2) medalla = '🥉';
+
+          tr.innerHTML = `
+            <td class="rank-cell"><span class="medalla">${medalla}</span>${i + 1}</td>
+            <td>${athlete.athlete || '—'}</td>
+            <td>${!isNaN(dist) ? dist.toFixed(1) : '0.0'}</td>
+            <td>${!isNaN(xp) ? xp.toFixed(1) : '0.0'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        table.style.display = '';
+        statusEl.style.display = 'none';
+      } catch (err) {
+        console.error("❌ Error cargando ranking:", err);
+        statusEl.textContent = 'Error al cargar el ranking 😢';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadRanking);
+
+    // Cargar al inicio
+    loadRanking();
+
+    // Auto-refresh cada 60s
+    setInterval(loadRanking, 60000);
+  </script>
+</body>
+</html>

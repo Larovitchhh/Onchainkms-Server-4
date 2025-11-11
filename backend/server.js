@@ -33,6 +33,14 @@ async function refreshToken() {
 // refrescar token cada 55 minutos
 setInterval(refreshToken, 55 * 60 * 1000);
 
+// Endpoint de estado para monitoreo
+app.get('/status', (req, res) => {
+    res.json({
+        status: 'ok',
+        timestamp: new Date().toISOString()
+    });
+});
+
 // Proxy seguro a /api/ranking
 app.get('/ranking', async (req, res) => {
     try {
